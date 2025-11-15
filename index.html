@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Название работы...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+			background: linear-gradient(135deg, #0d3b2d, #1a5c3e, #2d7a5c);
+			color: white;
+			min-height: 100vh;
+			padding: 20px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			}
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .dimensions-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 2px solid #fdbb2d;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: #fdbb2d;
+            color: #1a2a6c;
+        }
+        
+        .control-btn.active {
+            background: #fdbb2d;
+            color: #1a2a6c;
+            font-weight: bold;
+        }
+        
+        .slider-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            text-align: center;
+        }
+        
+        .slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .image-container {
+            position: relative;
+            width: 1074px;
+            height: 534px;
+            margin: 0 auto 40px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 2px solid white;
+        }
+        
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .base-image, .overlay-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1074px;
+            height: 534px;
+            object-fit: cover;
+            transition: opacity 0.5s ease;
+        }
+        
+        .base-image {
+            z-index: 1;
+        }
+        
+        .overlay-image {
+            z-index: 2;
+            opacity: 0.5;
+        }
+        
+        .image-map {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1074px;
+            height: 534px;
+            z-index: 3;
+        }
+        
+        .area {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            fill: rgba(255, 255, 255, 0);
+            stroke: transparent;
+            stroke-width: 2;
+        }
+        
+        .area:hover {
+            fill: rgba(255, 255, 255, 0.2);
+            stroke: rgba(255, 255, 255, 0.8);
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            width: 280px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            border: 1px solid #fdbb2d;
+        }
+        
+        .tooltip.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .tooltip h3 {
+            margin-bottom: 10px;
+            color: #fdbb2d;
+            font-size: 1.3rem;
+        }
+        
+        .tooltip p {
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .tooltip .price {
+            font-weight: bold;
+            color: #4CAF50;
+            font-size: 1.2rem;
+        }
+        
+        .info-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+        }
+        
+        .info-panel h2 {
+            margin-bottom: 15px;
+            color: #fdbb2d;
+            text-align: center;
+        }
+        
+        .info-panel p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .debug-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-family: monospace;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 1150px) {
+            .image-container {
+                width: 100%;
+                height: auto;
+                max-width: 1074px;
+            }
+            
+            .image-wrapper {
+                height: auto;
+                padding-bottom: 49.72%; /* 534/1074 * 100 */
+            }
+            
+            .base-image, .overlay-image, .image-map {
+                width: 100%;
+                height: 100%;
+                position: absolute;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-info" id="debugInfo">
+        Размер: 1074×534px<br>
+        Режим: Наложение<br>
+        Прозрачность: 50%
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>"Агроклиматическая проектная карта рационального использования территории села Крымское"</h1>
+            <p class="subtitle">
+			</p>
+            <div class="dimensions-info">
+                Наведите курсор на различные части карты, чтобы узнать больше информации о каждом элементе
+            </div>
+        </header>
+        
+        <div class="controls">
+            <button class="control-btn active" data-mode="overlay">Наложение</button>
+            <button class="control-btn" data-mode="base">Основная карта</button>
+            <button class="control-btn" data-mode="overlay-only">Новая карта</button>
+            
+        </div>
+        
+        <div class="slider-container">
+            <label for="opacity-slider">Прозрачность наложения: <span id="opacity-value">50%</span></label>
+            <input type="range" id="opacity-slider" class="slider" min="0" max="100" value="50">
+        </div>
+        
+        <div class="image-container">
+            <div class="image-wrapper">
+                <!-- Основное изображение 1074x534 -->
+                <img src="pic/123.png" 
+                     alt="Современный компьютерный стол" class="base-image">
+                
+                <!-- Изображение-наложение 1074x534 -->
+                <img src="pic/1234.png" 
+                     alt="Компьютерный стол с другим оформлением" class="overlay-image">
+                
+                <!-- SVG карта с многоугольными областями -->
+                <svg class="image-map" viewBox="0 0 1074 534" preserveAspectRatio="xMidYMid meet">
+                    <!-- Области точно соответствуют размерам 1074x534 -->
+                    <polygon class="area" data-tooltip="mon" points="287,134 308,87.4 372,93.7 354,146" />
+					<polygon class="area" data-tooltip="mon" points="355,145 379,99.1 452,107 432,159" />
+					<polygon class="area" data-tooltip="mon" points="260,197 284,139 354,148 334,214" />
+					<polygon class="area" data-tooltip="mon" points="335,209 360,155 436,164 415,224" />
+					<polygon class="area" data-tooltip="mon" points="240,257 264,199 334,208 314,274" />
+					<polygon class="area" data-tooltip="mon" points=" 295,333 318,279 389,288 370,348" />
+					<polygon class="area" data-tooltip="mon" points="314,270 339,216 415,225 394,285" />
+					<polygon class="area" data-tooltip="mon" points="214,318 239,264 312,273 291,334" />
+					
+					<polygon class="area" data-tooltip="mon" points="802,204 885,129 976,172 879,265" />
+					<polygon class="area" data-tooltip="mon" points="890,272 981,183 1040,224 946,312" />
+					<polygon class="area" data-tooltip="mon" points="1020,365 1070,309 1040,249 954,320" />
+					<polygon class="area" data-tooltip="mon" points="1070,404 1030,373 1070,329" />
+					<polygon class="area" data-tooltip="mon" points=" 790,210 801,338 871,273" />
+					<polygon class="area" data-tooltip="mon" points="874,376 935,320 880,280 819,338" />
+					<polygon class="area" data-tooltip="mon" points=" 946,430 1010,374 947,328 884,385" />
+					<polygon class="area" data-tooltip="mon" points="960,436 1020,382 1070,422 1030,486" />
+					
+					
+			
+					
+                    <polygon class="area" data-tooltip="key" points="148,459 272,42.7 282,43.7 164,462" />
+					<polygon class="area" data-tooltip="key" points="275,34.3 593,94.6 592,103 273,42.6" />
+					<polygon class="area" data-tooltip="key" points="593,94.7 924,112 923,123 590,104" />
+					<polygon class="area" data-tooltip="key" points="979,145 922,124 925,114 985,134" />
+					<polygon class="area" data-tooltip="key" points="1070,211 981,146 985,134 1070,196" />
+					
+					<polygon class="area" data-tooltip="hed" points=" 530,118 514,173 521,172 537,119" />
+					<polygon class="area" data-tooltip="hed" points="599,126 583,181 590,180 606,127" />
+					<polygon class="area" data-tooltip="hed" points="663,131 647,186 654,185 670,132" />
+					<polygon class="area" data-tooltip="hed" points="735,139 719,194 726,193 742,140" />
+					<polygon class="area" data-tooltip="hed" points="861,139 782,209 797,204 876,136" />
+					<polygon class="area" data-tooltip="hed" points="809,346 976,189 966,184 800,342" />
+					<polygon class="area" data-tooltip="hed" points="832,432 1040,243 1030,236 821,427" />
+					<polygon class="area" data-tooltip="hed" points="903,486 1070,329 1060,324 894,482" />
+					
+					<polygon class="area" data-tooltip="hed" points="961,534 812,425 814,421 960,529" />
+					<polygon class="area" data-tooltip="hed" points="1040,504 810,342 814,336 1040,497" />
+					<polygon class="area" data-tooltip="hed" points="1070,417 793,211 798,204 1070,408" />
+					<polygon class="area" data-tooltip="hed" points=" 782,209 788,205 817,511 809,515" />
+					
+					<polygon class="area" data-tooltip="hed" points=" 702,196 708,193 727,506 719,509" />
+					<polygon class="area" data-tooltip="hed" points=" 613,192 619,189 638,502 630,505" />
+					<polygon class="area" data-tooltip="hed" points=" 530,271 536,270 540,505 532,506" />
+					<polygon class="area" data-tooltip="hed" points=" 446,345 452,344 448,504 440,505" />
+					<polygon class="area" data-tooltip="hed" points=" 349,419 335,502 341,501 355,421" />
+					<polygon class="area" data-tooltip="hed" points=" 536,275 535,269 786,274 788,282" />
+					<polygon class="area" data-tooltip="hed" points="  447,346 445,340 792,345 795,353" />
+					<polygon class="area" data-tooltip="hed" points=" 350,424 348,418 798,423 803,431" />
+					<polygon class="area" data-tooltip="hed" points=" 253,507 250,501 805,506 821,514" />
+					<polygon class="area" data-tooltip="hed" points=" 517,177 515,171 787,200 789,208" />
+					
+					
+					
+					
+					
+					
+                    <polygon class="area" data-tooltip="mos" points="0,0 100,0 100,100 0,100" />
+                    <polygon class="area" data-tooltip="hed" points="373,94.2 380,94.7 284,375 275,373" />
+					<polygon class="area" data-tooltip="hed" points="453,106 460,107 364,387 355,385" />
+					<polygon class="area" data-tooltip="hed" points="286,141 285,135 517,171 518,179" />
+					<polygon class="area" data-tooltip="hed" points="258,204 256,198 420,220 421,228" />
+					<polygon class="area" data-tooltip="hed" points="236,265 234,259 398,281 399,289" />
+					
+					
+					
+					<polygon class="area" data-tooltip="iach" points="443,158 460,106 529,118 514,170" />
+					<polygon class="area" data-tooltip="iach" points="583,178 598,127 537,120 522,170" />
+					<polygon class="area" data-tooltip="iach" points="645,184 661,133 606,129 593,177 640,182" />
+					<polygon class="area" data-tooltip="iach" points="719,191 736,139 671,133 655,184" />
+					<polygon class="area" data-tooltip="iach" points="789,199 727,192 743,141 859,138" />
+					
+					<polygon class="area" data-tooltip="bob" points="622,191 626,270 703,272 700,200" />
+					<polygon class="area" data-tooltip="bob" points="713,272 709,200 783,207 787,272" />
+					<polygon class="area" data-tooltip="bob" points="630,342 625,278 706,280 710,344" />
+					<polygon class="area" data-tooltip="bob" points="717,343 713,280 788,281 793,344" />
+					
+					<polygon class="area" data-tooltip="par" points="807,348 864,384 823,422 814,416 805,356" />
+					<polygon class="area" data-tooltip="par" points="951,443 1030,497 990,532 969,528 907,485" />
+					<polygon class="area" data-tooltip="par" points="812,430 821,512 937,518" />
+					<polygon class="area" data-tooltip="par" points="834,432 878,393 940,436 895,479" />
+					
+					<polygon class="area" data-tooltip="seno" points=" 722,422 718,351 793,352 801,422" />
+					<polygon class="area" data-tooltip="seno" points="727,505 723,430 801,431 809,505" />
+					
+					<polygon class="area" data-tooltip="pods" points="538,339 536,275 617,276 620,341" />
+					<polygon class="area" data-tooltip="pods" points="538,418 539,347 622,349 624,421" />
+					<polygon class="area" data-tooltip="pods" points="634,420 629,350 710,351 713,421" />
+					<polygon class="area" data-tooltip="pods" points="629,504 540,503 539,427 625,428" />
+					<polygon class="area" data-tooltip="pods" points="639,504 634,429 714,430 718,504" />
+					
+					<polygon class="area" data-tooltip="cpar" points="351,414 377,398 443,347 442,417 357,414" />
+					<polygon class="area" data-tooltip="cpar" points="450,419 453,347 530,348 531,420" />
+					<polygon class="area" data-tooltip="cpar" points="450,426 449,502 531,503 530,428" />
+					<polygon class="area" data-tooltip="cpar" points="342,501 355,425 442,426 439,501" />
+					
+					<polygon class="area" data-tooltip="crim" points="521,215 537,194 563,201 596,220 606,244 608,263 567,261 529,260 536,234" />
+					
+					<polygon class="area" data-tooltip="pos" points="527,185 608,193 612,225 615,264 610,263 601,201 526,190" />
+					<polygon class="area" data-tooltip="pos" points="520,185 514,214 519,215 527,185" />
+					<polygon class="area" data-tooltip="pos" points="514,216 529,235 534,234 519,214" />
+					<polygon class="area" data-tooltip="pos" points="534,235 527,261 614,264 615,269 519,266 529,236" />
+					
+					<polygon class="area" data-tooltip="prib" points="297,457 268,475 235,473 213,453 202,410 194,413 206,459 230,480 265,482 308,461" />
+					<polygon class="area" data-tooltip="prib" points="209,418 266,381 302,408 297,453 305,451 307,404 268,376 204,408" />
+					<polygon class="area" data-tooltip="prib" points="434,227 455,260 481,284 502,276 517,262 512,258 496,272 483,274 462,259 441,226" />
+					<polygon class="area" data-tooltip="prib" points="509,219 522,236 513,255 519,259 527,237 512,216" />
+					<polygon class="area" data-tooltip="prib" points="434,227 475,213 511,219 508,212 473,205 432,219" />
+					
+					
+					
+					<polygon class="area" data-tooltip="cof" points="80,0 100,0 100,100 0,100" />
+                    <polygon class="area" data-tooltip="lap" points="270,437 363,388 416,348 469,306 493,288 489,285 357,387 272,430" />
+					<polygon class="area" data-tooltip="lap" points="277,449 370,400 423,360 476,318 500,300 496,297 364,399 279,442" />
+                </svg>
+            </div>
+            
+            <!-- Всплывающие подсказки -->
+            <div class="tooltip" id="mon">
+                <h3>Культивируемые посевы</h3>
+                <p>Пщеница</p>
+				<img src="pic/pchrniza-removebg-preview.png" height=80px >
+                <p class="price"></p>
+            </div>
+            
+            <div class="tooltip" id="key">
+                <h3>Внешние защитные полосы</h3>
+                <p>Тополь, Сосна, Берёза, Жёлтая акация</p>
+				<img src="pic/topol-removebg-preview-removebg-preview.png" height=80px >
+				<img src="pic/sosna-removebg-preview.png" height=80px >
+				<img src="pic/bereza-removebg-preview.png" height=80px >
+				<img src="pic/akaziya-removebg-preview.png" height=80px >
+				
+                <p class="price"></p>
+            </div>
+            
+            <div class="tooltip" id="mos">
+                <h3>Лесозащитный пояс вокруг села</h3>
+                <p>Акация жёлтая, Берёза, Клён, Тополь, Шиповник.</p>
+                <p class="price"></p>
+            </div>
+            
+            <div class="tooltip" id="hed">
+                <h3>Внутренние разделительные полосы</h3>
+                <p>Берёза, Рябина, Жёлтая акация</p>
+				<img src="pic/bereza-removebg-preview.png" height=80px >
+				<img src="pic/rjabina-removebg-preview.png" height=80px >				
+				<img src="pic/akaziya-removebg-preview.png" height=80px >
+                <p class="price"></p>
+            </div>
+			
+			<div class="tooltip" id="pos">
+                <h3>Лесозащитный пояс вокруг села</h3>
+                <p>Акация жёлтая, Берёза, Клён, Тополь, Шиповник</p>
+				<img src="pic/akaziya-removebg-preview.png" height=80px >
+				<img src="pic/bereza-removebg-preview.png" height=80px >
+				<img src="pic/klen-removebg-preview.png" height=80px >
+				<img src="pic/topol-removebg-preview-removebg-preview.png" height=80px >				
+				<img src="pic/ship-removebg-preview.png" height=80px >
+				<p class="price"></p>
+            </div>
+            
+            <div class="tooltip" id="cof">
+                <h3>Зоны прибрежных посадок</h3>
+                <p>Ива белая, черёмуха обыкновенная, рябина, берёза, сирень</p>
+                <p class="price"></p>
+            </div>
+            
+            <div class="tooltip" id="lap">
+                <h3>Озеленение вдоль дороги</h3>
+                <p>
+				Жёлтая акация— 1 ряд (кустарники) <br>
+				Рябина — 2 ряд (средние) <br>
+				Сосна — 3 ряд (высокие)
+				</p>
+				<img src="pic/akaziya-removebg-preview.png" height=80px >
+				<img src="pic/rjabina-removebg-preview.png" height=80px >
+				<img src="pic/sosna-removebg-preview.png" height=80px >
+                <p class="price"></p>
+            </div>
+			<div class="tooltip" id="iach">
+                <h3>Культивируемые посевы</h3>
+                <p>Ячмень</p>
+				<img src="pic/jachmen-removebg-preview.png" height=80px >
+                <p class="price"></p>
+            </div>
+			<div class="tooltip" id="bob">
+                <h3>Культивируемые посевы</h3>
+                <p>Бобовые (Горох, Чечевица)</p>
+				<img src="pic/gorox-removebg-preview.png" height=80px >
+				<img src="pic/chechev-removebg-preview.png" height=80px >
+                <p class="price"></p>
+            </div>
+			<div class="tooltip" id="par">
+                <h3>Занятый пар</h3>
+                <p>Люпин узколистный, Эспарцет песчаный, Смесь клевер + кострец безостый</p>
+				<img src="pic/par1-removebg-preview.png" height=80px >
+				<img src="pic/par2-removebg-preview.png" height=80px >
+				<img src="pic/par3-removebg-preview.png" height=80px >
+				<p class="price"></p>
+            </div>
+			
+			<div class="tooltip" id="prib">
+                <h3>Зоны прибрежных посадок</h3>
+                <p>Ива белая, черёмуха обыкновенная, рябина, берёза, сирень</p>
+				<img src="pic/iva-removebg-preview.png" height=80px >
+				<img src="pic/cher-removebg-preview.png" height=80px >
+				<img src="pic/rjabina-removebg-preview.png" height=80px >
+				<img src="pic/bereza-removebg-preview.png" height=80px >
+				<img src="pic/siren-removebg-preview.png" height=80px >
+				
+				<p class="price"></p>
+            </div>
+			
+			<div class="tooltip" id="cpar">
+                <h3>Чистый пар</h3>
+                <p></p>
+				<img src="pic/par-removebg-preview.png" height=80px >
+				<p class="price"></p>
+            </div>
+			<div class="tooltip" id="seno">
+                <h3>Сенокосные участки</h3>
+                <p></p>
+				<img src="pic/seno-removebg-preview.png" height=80px >
+				<p class="price"></p>
+            </div>
+			<div class="tooltip" id="pods">
+                <h3>Культивируемые посевы</h3>
+                <p>Подсолнечник</p>
+				<img src="pic/pods-removebg-preview.png" height=80px >
+			    <p class="price"></p>
+            </div>
+			<div class="tooltip" id="crim">
+                <h3>Село Крымское</h3>
+                <p></p>
+				<p class="price"></p>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2></h2>
+            <p><strong></strong></p>
+            
+        </div>
+        
+        <footer>
+            <p>Село Крымское, карта | © 2025 </p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const areas = document.querySelectorAll('.area');
+            const tooltips = document.querySelectorAll('.tooltip');
+            const baseImage = document.querySelector('.base-image');
+            const overlayImage = document.querySelector('.overlay-image');
+            const opacitySlider = document.getElementById('opacity-slider');
+            const opacityValue = document.getElementById('opacity-value');
+            const controlBtns = document.querySelectorAll('.control-btn');
+            const debugInfo = document.getElementById('debugInfo');
+            
+            // Проверка размеров изображений
+            function checkImageSizes() {
+                console.log('Размер контейнера:', document.querySelector('.image-container').offsetWidth, 'x', document.querySelector('.image-container').offsetHeight);
+                console.log('Размер baseImage:', baseImage.naturalWidth, 'x', baseImage.naturalHeight);
+                console.log('Размер overlayImage:', overlayImage.naturalWidth, 'x', overlayImage.naturalHeight);
+            }
+            
+            // Загрузка изображений
+            baseImage.onload = checkImageSizes;
+            overlayImage.onload = checkImageSizes;
+            
+            // Управление прозрачностью наложения
+            opacitySlider.addEventListener('input', function() {
+                const opacity = this.value / 100;
+                overlayImage.style.opacity = opacity;
+                opacityValue.textContent = `${this.value}%`;
+                updateDebugInfo();
+            });
+            
+            // Управление режимами отображения
+            controlBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Убираем активный класс у всех кнопок
+                    controlBtns.forEach(b => b.classList.remove('active'));
+                    // Добавляем активный класс текущей кнопке
+                    this.classList.add('active');
+                    
+                    const mode = this.getAttribute('data-mode');
+                    applyDisplayMode(mode);
+                    updateDebugInfo();
+                });
+            });
+            
+            function applyDisplayMode(mode) {
+                switch(mode) {
+                    case 'overlay':
+                        baseImage.style.opacity = 1;
+                        overlayImage.style.opacity = opacitySlider.value / 100;
+                        overlayImage.style.clipPath = 'none';
+                        overlayImage.style.display = 'block';
+                        break;
+                    case 'base':
+                        baseImage.style.opacity = 1;
+                        overlayImage.style.opacity = 0;
+                        overlayImage.style.display = 'block';
+                        break;
+                    case 'overlay-only':
+                        baseImage.style.opacity = 0;
+                        overlayImage.style.opacity = 1;
+                        overlayImage.style.clipPath = 'none';
+                        overlayImage.style.display = 'block';
+                        break;
+                    case 'compare':
+                        baseImage.style.opacity = 1;
+                        overlayImage.style.opacity = 1;
+                        overlayImage.style.clipPath = 'polygon(0 0, 50% 0, 50% 100%, 0 100%)';
+                        overlayImage.style.display = 'block';
+                        break;
+                }
+            }
+            
+            function updateDebugInfo() {
+                const activeMode = document.querySelector('.control-btn.active').getAttribute('data-mode');
+                const opacity = opacitySlider.value;
+                debugInfo.innerHTML = `Село Крымское<br>Режим: ${getModeName(activeMode)}<br>Прозрачность: ${opacity}%`;
+            }
+            
+            function getModeName(mode) {
+                const names = {
+                    'overlay': 'Наложение',
+                    'base': 'Основная карта',
+                    'overlay-only': 'Новая карта',
+                    'compare': 'Сравнение'
+                };
+                return names[mode] || mode;
+            }
+            
+            // Обработка областей карты изображений
+            areas.forEach(area => {
+                area.addEventListener('mouseenter', function(e) {
+                    const tooltipId = this.getAttribute('data-tooltip');
+                    const tooltip = document.getElementById(tooltipId);
+                    
+                    // Получаем координаты центра многоугольника
+                    const bbox = this.getBBox();
+                    const centerX = bbox.x + bbox.width / 2;
+                    const centerY = bbox.y + bbox.height / 2;
+                    
+                    // Позиционируем подсказку рядом с областью
+                    const containerRect = document.querySelector('.image-container').getBoundingClientRect();
+                    
+                    // Преобразуем координаты SVG в координаты контейнера
+                    const point = document.querySelector('.image-map').createSVGPoint();
+                    point.x = centerX;
+                    point.y = centerY;
+                    const svgPoint = point.matrixTransform(document.querySelector('.image-map').getScreenCTM());
+                    
+                    let left = svgPoint.x - containerRect.left + 20;
+                    let top = svgPoint.y - containerRect.top;
+                    
+                    // Если подсказка выходит за правый край контейнера
+                    if (left + 280 > containerRect.width) {
+                        left = svgPoint.x - containerRect.left - 280 - 20;
+                    }
+                    
+                    // Если подсказка выходит за нижний край контейнера
+                    if (top + tooltip.offsetHeight > containerRect.height) {
+                        top = containerRect.height - tooltip.offsetHeight - 10;
+                    }
+                    
+                    // Если подсказка выходит за левый край
+                    if (left < 10) {
+                        left = 10;
+                    }
+                    
+                    tooltip.style.left = left + 'px';
+                    tooltip.style.top = top + 'px';
+                    
+                    // Показываем подсказку
+                    tooltip.classList.add('active');
+                });
+                
+                area.addEventListener('mouseleave', function() {
+                    const tooltipId = this.getAttribute('data-tooltip');
+                    const tooltip = document.getElementById(tooltipId);
+                    tooltip.classList.remove('active');
+                });
+            });
+            
+            // Инициализация
+            checkImageSizes();
+            updateDebugInfo();
+        });
+    </script>
+</body>
+</html>
